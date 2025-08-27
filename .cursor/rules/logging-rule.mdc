@@ -1,0 +1,4 @@
+---
+alwaysApply: true
+---
+Use ILogger<T> for logging instead of Console.WriteLine. Inject it via constructor (preferrably) or any other possible way.
