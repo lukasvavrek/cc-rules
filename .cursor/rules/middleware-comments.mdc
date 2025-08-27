@@ -1,0 +1,5 @@
+---
+globs: Middlewares/**/*.cs
+alwaysApply: false
+---
+Use <summary> comments on methods, document method behaviour extensively.
