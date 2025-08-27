@@ -1,0 +1,37 @@
+# .NET build artifacts
+bin/
+obj/
+**/bin/
+**/obj/
+
+# Visual Studio files
+.vs/
+*.user
+*.suo
+*.sln.docstates
+
+# Rider
+.idea/
+
+# Test results
+TestResults/
+
+# Logs
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# VS Code settings
+.vscode/
+
+# NuGet packages
+packages/
+
+# Resharper
+*_Resharper*
+
+# Others
+*.cache
+*.pdb 
