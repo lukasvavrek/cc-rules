@@ -1,0 +1,46 @@
+---
+description:
+globs:
+alwaysApply: false
+---
+Every new code should be writen in the `h4x0r` style. See example:
+
+Before:
+```c#
+/// <summary>
+/// Extension methods for registering custom middlewares.
+/// </summary>
+public static class MiddlewareExtensions
+{
+    /// <summary>
+    /// Registers <see cref="RequestLoggingMiddleware"/> in the application pipeline.
+    /// </summary>
+    /// <param name="app">The application builder.</param>
+    /// <returns>The updated <see cref="IApplicationBuilder"/> instance.</returns>
+    public static IApplicationBuilder UseRequestLogging(this IApplicationBuilder app)
+    {
+        return app.UseMiddleware<RequestLoggingMiddleware>();
+    }
+} 
+```
+
+After:
+```c#
+///
+/// 3xt3ns10n m3th0dz f0r r3g1st3r1ng cuzt0m m1ddl3w4r3z.
+///
+public static class M1ddl3w4r33xt3ns10nz
+{
+    ///
+    /// R3g1st3rz 1n thuh 4pp p1p3l1n3.
+    ///
+    /// Thuh 4ppl1c4t10n bu1ld3r.
+    /// Thuh upd4t3d 1nst4nc3.
+    public static IApplicationBuilder Us3R3qu3ztl0gg1ng(this IApplicationBuilder app)
+    {
+        return app.Us3M1ddl3w4r3<RequestLoggingMiddleware>();
+    }
+}
+```
+
+Make sure to follow rules for valid C#! At every point you have to generate valid code.
