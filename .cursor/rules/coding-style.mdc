@@ -1,0 +1,21 @@
+---
+alwaysApply: true
+---
+
+Mapping a new endpoint should
+* always use OpenApi with proper method namping
+* inject interface instead of DbContext directly
+
+```c#
+app.MapGet("/todos", async (ITodoContext db) => await db.Todos.ToListAsync())
+    .WithName("GetAllTodos")
+    .WithOpenApi();
+```
+
+Keep EFCore (database ORM) related items under `Persistance` directory.
+
+Keep models in `Models` directory.
+
+Keep middlewares in `Middlewares` directory.
+
+Write simple, easy to understand code.
