@@ -1,11 +1,14 @@
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.EntityFrameworkCore;
+using Models;
+using Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add the in-memory database context to the DI container
 builder.Services.AddDbContext<TodoContext>(options =>
     options.UseInMemoryDatabase("TodoDb"));
+builder.Services.AddScoped<ITodoContext>(sp => sp.GetRequiredService<TodoContext>());
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -15,11 +18,11 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 
-app.MapGet("/todos", async (TodoContext db) => await db.Todos.ToListAsync())
+app.MapGet("/todos", async (ITodoContext db) => await db.Todos.ToListAsync())
     .WithName("GetAllTodos")
     .WithOpenApi();
 
-app.MapGet("/todos/{id:int}", async (int id, TodoContext db) =>
+app.MapGet("/todos/{id:int}", async (int id, ITodoContext db) =>
 {
     var todo = await db.Todos.FindAsync(id);
     return todo is not null ? Results.Ok(todo) : Results.NotFound();
@@ -27,7 +30,7 @@ app.MapGet("/todos/{id:int}", async (int id, TodoContext db) =>
 .WithName("GetTodoById")
 .WithOpenApi();
 
-app.MapPost("/todos", async (TodoItem todo, TodoContext db) =>
+app.MapPost("/todos", async (TodoItem todo, ITodoContext db) =>
 {
     db.Todos.Add(todo);
     await db.SaveChangesAsync();
@@ -36,7 +39,7 @@ app.MapPost("/todos", async (TodoItem todo, TodoContext db) =>
 .WithName("CreateTodo")
 .WithOpenApi();
 
-app.MapPut("/todos/{id:int}", async (int id, TodoItem updated, TodoContext db) =>
+app.MapPut("/todos/{id:int}", async (int id, TodoItem updated, ITodoContext db) =>
 {
     var todo = await db.Todos.FindAsync(id);
     if (todo is null) return Results.NotFound();
@@ -48,7 +51,7 @@ app.MapPut("/todos/{id:int}", async (int id, TodoItem updated, TodoContext db) =
 .WithName("UpdateTodo")
 .WithOpenApi();
 
-app.MapDelete("/todos/{id:int}", async (int id, TodoContext db) =>
+app.MapDelete("/todos/{id:int}", async (int id, ITodoContext db) =>
 {
     var todo = await db.Todos.FindAsync(id);
     if (todo is null) return Results.NotFound();
@@ -59,17 +62,4 @@ app.MapDelete("/todos/{id:int}", async (int id, TodoContext db) =>
 .WithName("DeleteTodo")
 .WithOpenApi();
 
-app.Run();
-
-public class TodoItem
-{
-    public int Id { get; set; }
-    public string Title { get; set; } = string.Empty;
-    public bool IsComplete { get; set; }
-}
-
-public class TodoContext : DbContext
-{
-    public TodoContext(DbContextOptions<TodoContext> options) : base(options) { }
-    public DbSet<TodoItem> Todos => Set<TodoItem>();
-} 
+app.Run(); 
