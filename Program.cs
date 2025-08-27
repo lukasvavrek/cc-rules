@@ -1,47 +1,53 @@
 using Microsoft.AspNetCore.OpenApi;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Add the in-memory database context to the DI container
+builder.Services.AddDbContext<TodoContext>(options =>
+    options.UseInMemoryDatabase("TodoDb"));
+
 var app = builder.Build();
 
-var todos = new List<TodoItem>();
-
-app.MapGet("/todos", () => todos)
+app.MapGet("/todos", async (TodoContext db) => await db.Todos.ToListAsync())
     .WithName("GetAllTodos")
     .WithOpenApi();
 
-app.MapGet("/todos/{id:int}", (int id) =>
+app.MapGet("/todos/{id:int}", async (int id, TodoContext db) =>
 {
-    var todo = todos.FirstOrDefault(t => t.Id == id);
+    var todo = await db.Todos.FindAsync(id);
     return todo is not null ? Results.Ok(todo) : Results.NotFound();
 })
 .WithName("GetTodoById")
 .WithOpenApi();
 
-app.MapPost("/todos", (TodoItem todo) =>
+app.MapPost("/todos", async (TodoItem todo, TodoContext db) =>
 {
-    todo.Id = todos.Count == 0 ? 1 : todos.Max(t => t.Id) + 1;
-    todos.Add(todo);
+    db.Todos.Add(todo);
+    await db.SaveChangesAsync();
     return Results.Created($"/todos/{todo.Id}", todo);
 })
 .WithName("CreateTodo")
 .WithOpenApi();
 
-app.MapPut("/todos/{id:int}", (int id, TodoItem updated) =>
+app.MapPut("/todos/{id:int}", async (int id, TodoItem updated, TodoContext db) =>
 {
-    var todo = todos.FirstOrDefault(t => t.Id == id);
+    var todo = await db.Todos.FindAsync(id);
     if (todo is null) return Results.NotFound();
     todo.Title = updated.Title;
     todo.IsComplete = updated.IsComplete;
+    await db.SaveChangesAsync();
     return Results.NoContent();
 })
 .WithName("UpdateTodo")
 .WithOpenApi();
 
-app.MapDelete("/todos/{id:int}", (int id) =>
+app.MapDelete("/todos/{id:int}", async (int id, TodoContext db) =>
 {
-    var todo = todos.FirstOrDefault(t => t.Id == id);
+    var todo = await db.Todos.FindAsync(id);
     if (todo is null) return Results.NotFound();
-    todos.Remove(todo);
+    db.Todos.Remove(todo);
+    await db.SaveChangesAsync();
     return Results.NoContent();
 })
 .WithName("DeleteTodo")
@@ -54,4 +60,10 @@ public class TodoItem
     public int Id { get; set; }
     public string Title { get; set; } = string.Empty;
     public bool IsComplete { get; set; }
+}
+
+public class TodoContext : DbContext
+{
+    public TodoContext(DbContextOptions<TodoContext> options) : base(options) { }
+    public DbSet<TodoItem> Todos => Set<TodoItem>();
 } 
