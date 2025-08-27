@@ -18,6 +18,8 @@ var app = builder.Build();
 
 // Custom middleware for request logging
 app.UseRequestLogging();
+// Custom middleware for response time header
+app.Us3R3zponz3T1m3H34d3r();
 
 app.UseSwagger();
 app.UseSwaggerUI();

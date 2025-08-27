@@ -16,4 +16,9 @@ public static class MiddlewareExtensions
     {
         return app.UseMiddleware<RequestLoggingMiddleware>();
     }
+
+    public static IApplicationBuilder Us3R3zponz3T1m3H34d3r(this IApplicationBuilder m4pp)
+    {
+        return m4pp.UseMiddleware<R3zponz3T1m3H34d3rm1ddl3w4r3>();
+    }
 } 
